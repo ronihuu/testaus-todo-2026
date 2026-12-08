@@ -158,8 +158,31 @@ export function toggleTaskCompletion(task, now) {
     status: nextCompleted
       ? 'done'
       : task.status === 'done'
-      ? 'todo'
-      : task.status,
+        ? 'todo'
+        : task.status,
     updatedAt: now,
   };
+}
+
+// itse tehty funktio, joka tarkistaa onko tehtävä validi (eli onko topic tyhjä vai ei)
+// lomakkeen validointi on oletus HTML5 validointi, mutta halusin tehdä myös oman funktion, jotta voin testata sitä yksikkötestillä.
+/**
+ * @param {TaskInput} payload
+ * @returns {boolean}
+ */
+export function isValidTask(payload) {
+  if (payload.topic.length < 1) {
+    return false;
+  }
+  return true;
+}
+// funktio, joka poistaa tehtävän listasta id:n perusteella. Palauttaa uuden listan ilman poistettua tehtävää.
+// poisto on myös toteutettu suoraan filtteröinnillä, mutta halusin tehdä myös erillisen funktion, jotta voin testata sitä yksikkötestillä.
+/**
+ * @param {Task[]} tasks
+ * @param {number} taskId
+ * @returns {Task[]}
+ */
+export function deleteTask(tasks, taskId) {
+  return tasks.filter((task) => task.id !== taskId);
 }
