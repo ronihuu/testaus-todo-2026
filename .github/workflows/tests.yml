@@ -7,9 +7,17 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref}}
+  cancel-in-progress: true
+
 jobs:
-  test:
+  unit-tests:
     runs-on: ubuntu-24.04
+
+    strategy:
+      matrix:
+        node-version: [20.x, 22.x]
 
     steps:
       - name: Check out repository
@@ -18,7 +26,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: ${{ matrix.node-version }}
           cache: npm
 
       - name: Install dependencies
@@ -27,8 +35,8 @@ jobs:
       - name: Run unit tests
         run: npm test
 
-      - name: Start application
-        run: npm start > server.log 2>&1 &
+      - name: Build application
+        run: npm run build
 
       - name: Wait for application
         run: |
@@ -41,14 +49,40 @@ jobs:
           cat server.log
           exit 1
 
-      - name: Run end-to-end tests
-        run: npm run test:e2e
+  e2e-tests:
+    needs: unit-tests
+    runs-on: ubuntu-24.04
+
+    strategy:
+      matrix:
+        browser: [chrome, firefox, edge]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 20.x
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Start application
+        run: npm start > server.log 2>&1 &
+
+      - name: Wait for application
+        run: npx wait-on http://localhost:5173
+
+      - name: Run Cypress tests
+        run: npx cypress run --browser ${{ matrix.browser }}
 
       - name: Upload Cypress artifacts
         if: failure()
         uses: actions/upload-artifact@v5
         with:
-          name: cypress-artifacts
+          name: cypress-artifacts-${{ matrix.browser }}
           path: |
             cypress/screenshots
             cypress/videos
