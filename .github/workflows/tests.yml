@@ -59,7 +59,7 @@ jobs:
         run: npm start > server.log 2>&1 &
 
       - name: Wait for application
-        run: npx wait-on http://localhost:5173
+        run: npx wait-on http://localhost:5173/
 
       - name: Run Cypress tests
         run: npx cypress run --browser ${{ matrix.browser }}

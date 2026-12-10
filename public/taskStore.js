@@ -143,6 +143,17 @@ export function updateTask(existingTask, payload, now) {
 }
 
 /**
+ * Returns tasks matching a priority, or all tasks when the filter is "all".
+ * @param {Task[]} tasks
+ * @param {string} filter
+ * @returns {Task[]}
+ */
+export function filterTasks(tasks, filter) {
+  if (filter === 'all') return [...tasks];
+  return tasks.filter((task) => task.priority === filter);
+}
+
+/**
  * Returns a new task with completed toggled. Toggling on sets status to
  * 'done'; toggling off resets a 'done' status back to 'todo' (any other
  * status is left as-is).

@@ -10,6 +10,7 @@ import {
   toggleTaskCompletion,
   escapeHtml,
   statusLabel,
+  filterTasks,
 } from './taskStore.js';
 
 // DOM refs
@@ -46,20 +47,39 @@ const list = /** @type {HTMLUListElement} */ (
 const emptyState = /** @type {HTMLElement} */ (
   document.getElementById('empty-state')
 );
+const priorityFilters = /** @type {HTMLDivElement} */ (
+  document.querySelector('.legend')
+);
+const priorityFilterButtons = /** @type {NodeListOf<HTMLButtonElement>} */ (
+  document.querySelectorAll('[data-priority-filter]')
+);
 
-// State
+// sovelluksen tila
 let tasks = loadTasks();
+let activePriorityFilter = 'all';
 
-// Render
+// renderöi tehtävälistan
 function render() {
   list.innerHTML = '';
-  if (!tasks.length) {
+  const visibleTasks = filterTasks(tasks, activePriorityFilter);
+  priorityFilterButtons.forEach((button) => {
+    button.setAttribute(
+      'aria-pressed',
+      String(button.dataset.priorityFilter === activePriorityFilter),
+    );
+  });
+
+  if (!visibleTasks.length) {
+    emptyState.textContent = tasks.length
+      ? 'No tasks match this priority.'
+      : 'No tasks yet. Add your first task above.';
+    emptyState.style.color = 'white';
     emptyState.style.display = 'block';
     return;
   }
   emptyState.style.display = 'none';
 
-  sortTasks(tasks).forEach((t) => {
+  sortTasks(visibleTasks).forEach((t) => {
     const li = document.createElement('li');
     li.className = 'task' + (t.completed ? ' done' : '');
     li.dataset.id = t.id;
@@ -88,6 +108,17 @@ function render() {
     list.appendChild(li);
   });
 }
+
+priorityFilters.addEventListener('click', (e) => {
+  const target = /** @type {HTMLElement} */ (e.target);
+  const button = target.closest('button[data-priority-filter]');
+  if (!button) return;
+
+  const filter = button.dataset.priorityFilter;
+  if (!filter) return;
+  activePriorityFilter = filter;
+  render();
+});
 
 // Form handling
 form.addEventListener('submit', (e) => {

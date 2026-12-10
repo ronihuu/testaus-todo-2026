@@ -6,6 +6,7 @@ import {
   updateTask,
   deleteTask,
   isValidTask,
+  filterTasks,
 } from '../public/taskStore.js';
 
 describe('ToDo-sovelluksen testit', () => {
@@ -129,5 +130,32 @@ describe('ToDo-sovelluksen testit', () => {
     };
     //varmistaa että isValidTask palauttaa false, koska otsikko on tyhjä
     expect(isValidTask(invalidInput)).toBe(false);
+  });
+
+  it('suodattaa tehtavat prioriteetin mukaan ja palauttaa kaikki all-valinnalla', () => {
+    //luodaan testitehtävät
+    const tasks = [
+      { id: '1', priority: 'low' },
+      { id: '2', priority: 'medium' },
+      { id: '3', priority: 'high' },
+    ];
+
+    //luodaan suodatetut listat prioriteettien mukaan
+    const filteredSet1 = filterTasks(tasks, 'low');
+    const filteredSet2 = filterTasks(tasks, 'medium');
+    const filteredSet3 = filterTasks(tasks, 'high');
+    const filteredSetAll = filterTasks(tasks, 'all');
+    //varmistaa, että filterTasks palauttaa oikeat tehtävät prioriteetin mukaan
+    expect(filteredSet1).toEqual([{ id: '1', priority: 'low' }]);
+    expect(filteredSet1).toHaveLength(1);
+    expect(filteredSet2).toEqual([{ id: '2', priority: 'medium' }]);
+    expect(filteredSet2).toHaveLength(1);
+    expect(filteredSet3).toEqual([{ id: '3', priority: 'high' }]);
+    expect(filteredSet3).toHaveLength(1);
+    expect(filteredSetAll).toEqual(tasks);
+    expect(filteredSetAll).toHaveLength(3);
+
+    expect(filterTasks(tasks, 'all')).toEqual(tasks);
+    expect(tasks).toHaveLength(3);
   });
 });

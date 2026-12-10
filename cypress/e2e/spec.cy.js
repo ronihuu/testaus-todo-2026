@@ -102,4 +102,46 @@ describe('ToDo-sovelluksen e2e-testit', () => {
     cy.get('#task-list').should('not.contain', 'Testi 1');
     cy.wait(1000); // odottaa 1 sekunnin
   });
+
+  it('suodattaa tehtäviä prioriteetin mukaan', () => {
+    // luodaan kolme tehtävää eri prioriteeteilla
+    cy.get('#topic').type('Testi 1');
+    cy.get('#priority').select('low');
+    cy.get('#status').select('todo');
+    cy.get('#description')
+      .type('Testi 1 kuvaus')
+      .should('have.value', 'Testi 1 kuvaus');
+    cy.get('#save-btn').click();
+    ////////////////////////////////////////////////////////
+    cy.wait(1000); // odottaa 1 sekunnin
+    cy.get('#topic').clear().type('Testi 2');
+    cy.get('#priority').select('medium');
+    cy.get('#status').select('todo');
+    cy.get('#description')
+      .type('Testi 2 kuvaus')
+      .should('have.value', 'Testi 2 kuvaus');
+    cy.get('#save-btn').click();
+    ////////////////////////////////////////////////////////
+    cy.wait(1000);
+    cy.get('#topic').clear().type('Testi 3');
+    cy.get('#priority').select('high');
+    cy.get('#status').select('todo');
+    cy.get('#description')
+      .type('Testi 3 kuvaus')
+      .should('have.value', 'Testi 3 kuvaus');
+    cy.get('#save-btn').click();
+    ////////////////////////////////////////////////////////
+    cy.wait(1000); // odottaa 1 sekunnin
+
+    // suodatetaan medium-prioriteetin mukaan
+    cy.get('.pill.medium').click();
+    cy.get('#task-list').should('have.length', 1);
+    cy.get('#task-list').should('contain', 'Testi 2');
+    cy.wait(1000); // odottaa 1 sekunnin
+    // suodatetaan high-prioriteetin mukaan
+    cy.get('.pill.high').click();
+    cy.get('#task-list').should('have.length', 1);
+    cy.get('#task-list').should('contain', 'Testi 3');
+    cy.wait(1000);
+  });
 });
